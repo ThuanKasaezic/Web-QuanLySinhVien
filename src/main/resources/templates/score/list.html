@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Quản lý Điểm số</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <style>
+        .row-weak {
+            background-color: #ffe6e6 !important;
+            color: #a94442;
+        }
+        .filter-bar {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+        .filter-bar select, .filter-bar input {
+            padding: 8px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <h2>Quản lý Điểm số</h2>
+
+    <!-- Thông báo dùng chung -->
+    <div th:replace="~{fragments/alert :: alert}"></div>
+
+    <!-- Thanh điều hướng nhanh -->
+    <div class="action-bar" style="margin-bottom: 15px;">
+        <a th:href="@{/scores/new}" class="btn btn-primary">Thêm mới</a>
+        <a th:href="@{/statistics}" class="btn btn-info">Thống kê kết quả</a>
+        <a th:href="@{/classes}" class="btn btn-secondary">Quản lý Lớp</a>
+        <a th:href="@{/subjects}" class="btn btn-secondary">Quản lý Môn</a>
+    </div>
+
+    <!-- Bộ lọc nhiều điều kiện -->
+    <form th:action="@{/scores}" method="get" class="filter-bar">
+        <select name="classId">
+            <option value="">-- Tất cả lớp --</option>
+            <option th:each="c : ${classRooms}"
+                    th:value="${c.id}"
+                    th:text="${c.className}"
+                    th:selected="${c.id == selectedClassId}"></option>
+        </select>
+
+        <select name="subjectId">
+            <option value="">-- Tất cả môn học --</option>
+            <option th:each="sub : ${subjects}"
+                    th:value="${sub.id}"
+                    th:text="${sub.subjectName}"
+                    th:selected="${sub.id == selectedSubjectId}"></option>
+        </select>
+
+        <select name="semester">
+            <option value="">-- Tất cả học kỳ --</option>
+            <option th:each="sem : ${semesters}"
+                    th:value="${sem}"
+                    th:text="${sem}"
+                    th:selected="${sem == selectedSemester}"></option>
+        </select>
+
+        <input type="text" name="keyword" th:value="${keyword}" placeholder="Tìm mã SV hoặc họ tên...">
+        <button type="submit" class="btn btn-primary">Lọc / Tìm kiếm</button>
+        <a th:href="@{/scores}" class="btn btn-secondary">Đặt lại</a>
+    </form>
+
+    <!-- Bảng danh sách điểm -->
+    <table>
+        <thead>
+        <tr>
+            <th>Mã SV</th>
+            <th>Họ tên</th>
+            <th>Lớp</th>
+            <th>Môn</th>
+            <th>Học kỳ</th>
+            <th>Giữa kỳ</th>
+            <th>Cuối kỳ</th>
+            <th>Tổng kết</th>
+            <th>Xếp loại</th>
+            <th>Thao tác</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr th:each="s : ${scores}"
+            th:with="rank=${T(com.nhom.studentmgmt.util.ScoreCalculator).classify(s.total)}"
+            th:classappend="${rank == 'Yếu'} ? 'row-weak' : ''">
+            <td th:text="${s.student.studentCode}">SV001</td>
+            <td>
+                <a th:href="@{/scores/student/{id}(id=${s.student.id})}"
+                   th:text="${s.student.fullName}"
+                   title="Xem bảng điểm cá nhân">Nguyễn Văn A</a>
+            </td>
+            <td th:text="${s.student.classRoom.className}">CNTT1</td>
+            <td th:text="${s.subject.subjectName}">Lập trình Java</td>
+            <td th:text="${s.semester}">HK1-2024</td>
+            <td th:text="${s.midterm}">8.0</td>
+            <td th:text="${s.finalScore}">8.5</td>
+            <td><strong th:text="${s.total}">8.3</strong></td>
+            <td th:text="${rank}">Giỏi</td>
+            <td>
+                <a th:href="@{/scores/student/{id}(id=${s.student.id})}" class="btn btn-info">Bảng điểm</a>
+                <a th:href="@{/scores/edit/{id}(id=${s.id})}" class="btn btn-warning">Sửa</a>
+                <form th:action="@{/scores/delete/{id}(id=${s.id})}" method="post" style="display:inline;"
+                      onsubmit="return confirm('Bạn có chắc chắn muốn xóa điểm này không?');">
+                    <button type="submit" class="btn btn-danger">Xóa</button>
+                </form>
+            </td>
+        </tr>
+        <tr th:if="${#lists.isEmpty(scores)}">
+            <td colspan="10" style="text-align: center;">Không có dữ liệu điểm số</td>
+        </tr>
+        </tbody>
+    </table>
+
+    <!-- Phân trang dùng chung -->
+    <div th:if="${totalPages > 0}" th:replace="~{fragments/pagination :: pagination}"></div>
+</div>
+<script th:src="@{/js/common.js}"></script>
+</body>
+</html>

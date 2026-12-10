@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Quản lý Môn học</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+    <div class="container">
+        <h2>Danh sách Môn học</h2>
+        
+        <!-- Hiển thị thông báo thành công hoặc lỗi dùng chung fragment -->
+        <div th:replace="fragments/alert :: alert"></div>
+
+        <div class="actions">
+            <a th:href="@{/subjects/new}" class="btn btn-primary">Thêm mới môn học</a>
+            <a th:href="@{/classes}" class="btn btn-secondary">Quản lý Lớp học</a>
+        </div>
+
+        <!-- Form tìm kiếm -->
+        <form th:action="@{/subjects}" method="get" class="search-form">
+            <input type="text" name="keyword" th:value="${keyword}" placeholder="Tìm theo mã hoặc tên môn học..." class="form-control">
+            <button type="submit" class="btn btn-info">Tìm kiếm</button>
+        </form>
+
+        <table>
+            <thead>
+                <tr>
+                    <th>STT</th>
+                    <th>Mã môn</th>
+                    <th>Tên môn học</th>
+                    <th>Số tín chỉ</th>
+                    <th>Thao tác</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr th:if="${subjects.empty}">
+                    <td colspan="5" style="text-align: center;">Không có dữ liệu môn học</td>
+                </tr>
+                <tr th:each="s, iterStat : ${subjects}">
+                    <td th:text="${iterStat.count + (currentPage * 5)}">1</td>
+                    <td th:text="${s.subjectCode}">JAVA101</td>
+                    <td th:text="${s.subjectName}">Lập trình Java</td>
+                    <td th:text="${s.credits}">3</td>
+                    <td>
+                        <a th:href="@{/subjects/edit/{id}(id=${s.id})}" class="btn btn-warning">Sửa</a>
+                        <form th:action="@{/subjects/delete/{id}(id=${s.id})}" method="post" style="display:inline;">
+                            <button type="submit" class="btn btn-danger" onclick="return confirm('Bạn có chắc chắn muốn xóa môn học này không?');">Xóa</button>
+                        </form>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+
+        <!-- Thanh phân trang dùng chung fragment -->
+        <div th:replace="fragments/pagination :: pagination"></div>
+    </div>
+</body>
+</html>

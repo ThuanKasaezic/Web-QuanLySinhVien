@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Chi tiết Lớp học</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<div class="container">
+    <h2>Chi tiết Lớp học</h2>
+
+    <div class="class-info">
+        <p><strong>Mã lớp:</strong> <span th:text="${classRoom.classCode}"></span></p>
+        <p><strong>Tên lớp:</strong> <span th:text="${classRoom.className}"></span></p>
+        <p><strong>Niên khóa:</strong> <span th:text="${classRoom.schoolYear}"></span></p>
+    </div>
+
+    <h3>Danh sách sinh viên thuộc lớp</h3>
+    <table>
+        <thead>
+        <tr>
+            <th>STT</th>
+            <th>Mã SV</th>
+            <th>Họ tên</th>
+            <th>Ngày sinh</th>
+            <th>Giới tính</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr>
+            <td colspan="5" style="text-align: center;">Lớp chưa có sinh viên</td>
+        </tr>
+        </tbody>
+    </table>
+
+    <div style="margin-top: 20px;">
+        <a th:href="@{/classes}" class="btn btn-secondary">Quay lại danh sách</a>
+    </div>
+</div>
+</body>
+</html>

@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Thống kê kết quả học tập</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        .filter-box { display: flex; gap: 12px; align-items: center; margin-bottom: 20px; background: #f8f9fa; padding: 12px; border-radius: 6px; }
+        .filter-box select { padding: 8px; border: 1px solid #ccc; border-radius: 4px; }
+        .charts-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(360px, 1fr)); gap: 20px; margin-bottom: 25px; }
+        .chart-card { background: #fff; border: 1px solid #ddd; border-radius: 6px; padding: 15px; }
+        .chart-card h3 { margin-top: 0; font-size: 1.05rem; text-align: center; }
+        .tables-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+        @media (max-width: 768px) { .tables-grid { grid-template-columns: 1fr; } }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div style="display: flex; justify-content: space-between; align-items: center;">
+        <h2>Thống kê kết quả học tập</h2>
+        <a th:href="@{/scores}" class="btn btn-secondary">Quay lại Quản lý điểm</a>
+    </div>
+
+    <!-- Bộ lọc phía trên -->
+    <div class="filter-box">
+        <label><strong>Học kỳ:</strong></label>
+        <select id="semesterFilter">
+            <option value="">-- Tất cả học kỳ --</option>
+            <option th:each="sem : ${semesters}"
+                    th:value="${sem}"
+                    th:text="${sem}"
+                    th:selected="${sem == selectedSemester}"></option>
+        </select>
+
+        <label><strong>Lớp (áp dụng cho Xếp loại & Top 10):</strong></label>
+        <select id="classFilter">
+            <option value="">-- Tất cả lớp --</option>
+            <option th:each="c : ${classRooms}"
+                    th:value="${c.id}"
+                    th:text="${c.className}"></option>
+        </select>
+    </div>
+
+    <!-- 3 Biểu đồ Chart.js -->
+    <div class="charts-grid">
+        <div class="chart-card">
+            <h3>Điểm trung bình theo lớp</h3>
+            <canvas id="classChart"></canvas>
+        </div>
+        <div class="chart-card">
+            <h3>Điểm trung bình & Tỷ lệ đạt (%) theo môn</h3>
+            <canvas id="subjectChart"></canvas>
+        </div>
+        <div class="chart-card">
+            <h3>Phân bố xếp loại (theo số lượt điểm)</h3>
+            <canvas id="gradeChart"></canvas>
+        </div>
+    </div>
+
+    <!-- 2 Bảng thống kê -->
+    <div class="tables-grid">
+        <div>
+            <h3>Top 10 sinh viên có GPA cao nhất</h3>
+            <table>
+                <thead>
+                <tr>
+                    <th>Hạng</th>
+                    <th>Mã SV</th>
+                    <th>Họ tên</th>
+                    <th>Lớp</th>
+                    <th>GPA</th>
+                </tr>
+                </thead>
+                <tbody id="topStudentsBody">
+                <tr><td colspan="5" style="text-align:center;">Đang tải dữ liệu...</td></tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div>
+            <h3>Danh sách cảnh báo học vụ (Điểm Yếu &lt; 5.0)</h3>
+            <table>
+                <thead>
+                <tr>
+                    <th>Mã SV</th>
+                    <th>Họ tên</th>
+                    <th>Lớp</th>
+                    <th>Môn học</th>
+                    <th>Học kỳ</th>
+                    <th>Tổng kết</th>
+                </tr>
+                </thead>
+                <tbody id="warningBody">
+                <tr th:each="w : ${warningScores}" style="background-color: #ffe6e6;">
+                    <td th:text="${w.student.studentCode}"></td>
+                    <td th:text="${w.student.fullName}"></td>
+                    <td th:text="${w.student.classRoom.className}"></td>
+                    <td th:text="${w.subject.subjectName}"></td>
+                    <td th:text="${w.semester}"></td>
+                    <td><strong style="color: red;" th:text="${w.total}"></strong></td>
+                </tr>
+                <tr th:if="${#lists.isEmpty(warningScores)}">
+                    <td colspan="6" style="text-align: center;">Không có sinh viên bị điểm Yếu</td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<script th:src="@{/js/statistic.js}"></script>
+</body>
+</html>

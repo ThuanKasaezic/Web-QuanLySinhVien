@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title th:text="${scoreForm.id == null ? 'Thêm mới Điểm' : 'Cập nhật Điểm'}">Nhập điểm</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <style>
+        .form-group { margin-bottom: 15px; }
+        .form-group label { display: block; font-weight: bold; margin-bottom: 5px; }
+        .form-group input, .form-group select { width: 100%; max-width: 450px; padding: 8px; border: 1px solid #ccc; border-radius: 4px; }
+        .error-text { color: #d9534f; font-size: 0.9em; margin-top: 4px; display: block; }
+        .preview-box { background: #f8f9fa; padding: 12px; border-left: 4px solid #007bff; max-width: 450px; margin-bottom: 15px; }
+    </style>
+</head>
+<body>
+<div class="container">
+    <h2 th:text="${scoreForm.id == null ? 'Thêm mới Điểm học phần' : 'Cập nhật Điểm học phần'}"></h2>
+
+    <!-- Thông báo lỗi trùng bộ (nếu có) -->
+    <div th:if="${errorMessage}" class="alert alert-danger" style="color: #a94442; background: #f2dede; padding: 10px; margin-bottom: 15px; border-radius: 4px;"
+         th:text="${errorMessage}"></div>
+
+    <form th:action="@{/scores/save}" th:object="${scoreForm}" method="post">
+        <input type="hidden" th:field="*{id}">
+
+        <!-- Chọn Sinh viên -->
+        <div class="form-group">
+            <label>Sinh viên (*)</label>
+            <select th:field="*{studentId}" th:disabled="${scoreForm.id != null}">
+                <option value="">-- Chọn sinh viên --</option>
+                <option th:each="st : ${students}"
+                        th:value="${st.id}"
+                        th:text="${st.studentCode + ' - ' + st.fullName + ' (' + st.classRoom.className + ')'}"></option>
+            </select>
+            <!-- Giữ giá trị khi select bị disabled lúc sửa -->
+            <input type="hidden" th:if="${scoreForm.id != null}" th:field="*{studentId}">
+            <span class="error-text" th:if="${#fields.hasErrors('studentId')}" th:errors="*{studentId}"></span>
+        </div>
+
+        <!-- Chọn Môn học -->
+        <div class="form-group">
+            <label>Môn học (*)</label>
+            <select th:field="*{subjectId}" th:disabled="${scoreForm.id != null}">
+                <option value="">-- Chọn môn học --</option>
+                <option th:each="sub : ${subjects}"
+                        th:value="${sub.id}"
+                        th:text="${sub.subjectCode + ' - ' + sub.subjectName + ' (' + sub.credits + ' TC)'}"></option>
+            </select>
+            <input type="hidden" th:if="${scoreForm.id != null}" th:field="*{subjectId}">
+            <span class="error-text" th:if="${#fields.hasErrors('subjectId')}" th:errors="*{subjectId}"></span>
+        </div>
+
+        <!-- Học kỳ -->
+        <div class="form-group">
+            <label>Học kỳ (*)</label>
+            <input type="text" th:field="*{semester}" placeholder="Ví dụ: HK1-2024"
+                   th:readonly="${scoreForm.id != null}">
+            <span class="error-text" th:if="${#fields.hasErrors('semester')}" th:errors="*{semester}"></span>
+        </div>
+
+        <!-- Điểm giữa kỳ -->
+        <div class="form-group">
+            <label>Điểm giữa kỳ (0 - 10) (*)</label>
+            <input type="number" step="0.1" min="0" max="10" id="midtermInput" th:field="*{midterm}" placeholder="Nhập điểm từ 0 đến 10">
+            <span class="error-text" th:if="${#fields.hasErrors('midterm')}" th:errors="*{midterm}"></span>
+        </div>
+
+        <!-- Điểm cuối kỳ -->
+        <div class="form-group">
+            <label>Điểm cuối kỳ (0 - 10) (*)</label>
+            <input type="number" step="0.1" min="0" max="10" id="finalInput" th:field="*{finalScore}" placeholder="Nhập điểm từ 0 đến 10">
+            <span class="error-text" th:if="${#fields.hasErrors('finalScore')}" th:errors="*{finalScore}"></span>
+        </div>
+
+        <!-- Xem trước điểm tổng kết bằng JS -->
+        <div class="preview-box">
+            Điểm tổng kết dự kiến (GK × 0.4 + CK × 0.6): <strong id="previewTotal">--</strong> |
+            Xếp loại: <strong id="previewRank">--</strong>
+        </div>
+
+        <button type="submit" class="btn btn-primary">Lưu</button>
+        <a th:href="@{/scores}" class="btn btn-secondary">Hủy</a>
+    </form>
+</div>
+
+<script>
+    const midInput = document.getElementById('midtermInput');
+    const finInput = document.getElementById('finalInput');
+    const previewTotal = document.getElementById('previewTotal');
+    const previewRank = document.getElementById('previewRank');
+
+    function updatePreview() {
+        const m = parseFloat(midInput.value);
+        const f = parseFloat(finInput.value);
+        if (!isNaN(m) && !isNaN(f) && m >= 0 && m <= 10 && f >= 0 && f <= 10) {
+            const total = Math.round((m * 0.4 + f * 0.6) * 10) / 10;
+            previewTotal.textContent = total.toFixed(1);
+            if (total >= 8.0) previewRank.textContent = 'Giỏi';
+            else if (total >= 6.5) previewRank.textContent = 'Khá';
+            else if (total >= 5.0) previewRank.textContent = 'Trung bình';
+            else previewRank.textContent = 'Yếu';
+        } else {
+            previewTotal.textContent = '--';
+            previewRank.textContent = '--';
+        }
+    }
+
+    midInput.addEventListener('input', updatePreview);
+    finInput.addEventListener('input', updatePreview);
+    updatePreview(); // Chạy ngay khi mở form sửa
+</script>
+</body>
+</html>

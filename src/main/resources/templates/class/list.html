@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Quản lý Lớp học</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<div class="container">
+    <h2>Danh sách Lớp học</h2>
+
+    <!-- Tích hợp Fragment Thông báo dùng chung -->
+    <div th:replace="fragments/alert :: alert"></div>
+
+    <div class="action-bar">
+        <form th:action="@{/classes}" method="get" class="search-form">
+            <input type="text" name="keyword" th:value="${keyword}" placeholder="Tìm theo mã hoặc tên lớp...">
+            <button type="submit">Tìm kiếm</button>
+        </form>
+        <a th:href="@{/classes/new}" class="btn btn-primary">Thêm lớp</a>
+        <a th:href="@{/subjects}" class="btn btn-secondary">Quản lý Môn học</a>
+    </div>
+
+    <table>
+        <thead>
+        <tr>
+            <th>STT</th>
+            <th>Mã lớp</th>
+            <th>Tên lớp</th>
+            <th>Niên khóa</th>
+            <th>Sĩ số</th>
+            <th>Thao tác</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr th:each="c, iterStat : ${classPage.content}">
+            <td th:text="${iterStat.index + 1 + (currentPage * 5)}">1</td>
+            <td th:text="${c.classCode}">CNTT1</td>
+            <td th:text="${c.className}">Công nghệ thông tin 1</td>
+            <td th:text="${c.schoolYear}">2024-2025</td>
+            <td th:text="0">0</td>
+            <td>
+                <a th:href="@{/classes/{id}(id=${c.id})}" class="btn btn-info">Xem</a>
+                <a th:href="@{/classes/edit/{id}(id=${c.id})}" class="btn btn-warning">Sửa</a>
+                <form th:action="@{/classes/delete/{id}(id=${c.id})}" method="post" style="display:inline;" onsubmit="return confirm('Bạn có chắc chắn muốn xóa lớp này không?');">
+                    <button type="submit" class="btn btn-danger">Xóa</button>
+                </form>
+            </td>
+        </tr>
+        <tr th:if="${classPage.empty}">
+            <td colspan="6" style="text-align: center;">Không có dữ liệu lớp học</td>
+        </tr>
+        </tbody>
+    </table>
+
+    <!-- Tích hợp Fragment Phân trang dùng chung -->
+    <div th:replace="fragments/pagination :: pagination"></div>
+</div>
+</body>
+</html>
