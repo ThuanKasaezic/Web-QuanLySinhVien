@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Bảng điểm cá nhân</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <style>
+        .student-info { background: #f8f9fa; padding: 15px; border-radius: 6px; margin-bottom: 20px; border: 1px solid #ddd; }
+        .student-info p { margin: 6px 0; }
+        .summary-row { background-color: #eef5ff; font-weight: bold; }
+    </style>
+</head>
+<body>
+<div class="container">
+    <h2>Bảng điểm cá nhân sinh viên</h2>
+
+    <div class="student-info">
+        <p><strong>Mã sinh viên:</strong> <span th:text="${student.studentCode}"></span></p>
+        <p><strong>Họ và tên:</strong> <span th:text="${student.fullName}"></span></p>
+        <p><strong>Lớp:</strong> <span th:text="${student.classRoom.className + ' (' + student.classRoom.classCode + ')'}"></span></p>
+        <p><strong>Ngày sinh:</strong> <span th:text="${student.dateOfBirth}"></span> | <strong>Giới tính:</strong> <span th:text="${student.gender}"></span></p>
+    </div>
+
+    <table>
+        <thead>
+        <tr>
+            <th>STT</th>
+            <th>Mã môn</th>
+            <th>Tên môn học</th>
+            <th>Số tín chỉ</th>
+            <th>Học kỳ</th>
+            <th>Giữa kỳ</th>
+            <th>Cuối kỳ</th>
+            <th>Tổng kết</th>
+            <th>Xếp loại</th>
+            <th>Kết quả</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr th:each="s, iter : ${scores}"
+            th:with="passed=${T(com.nhom.studentmgmt.util.ScoreCalculator).isPassed(s.total)},
+                     rank=${T(com.nhom.studentmgmt.util.ScoreCalculator).classify(s.total)}">
+            <td th:text="${iter.index + 1}">1</td>
+            <td th:text="${s.subject.subjectCode}">INT101</td>
+            <td th:text="${s.subject.subjectName}">Lập trình Java</td>
+            <td th:text="${s.subject.credits}">3</td>
+            <td th:text="${s.semester}">HK1-2024</td>
+            <td th:text="${s.midterm}">8.0</td>
+            <td th:text="${s.finalScore}">8.5</td>
+            <td><strong th:text="${s.total}">8.3</strong></td>
+            <td th:text="${rank}">Giỏi</td>
+            <td th:text="${passed ? 'Đạt' : 'Không đạt'}"
+                th:style="${passed ? 'color: green; font-weight: bold;' : 'color: red; font-weight: bold;'}"></td>
+        </tr>
+        <tr th:if="${#lists.isEmpty(scores)}">
+            <td colspan="10" style="text-align: center;">Sinh viên chưa có điểm môn học nào</td>
+        </tr>
+        </tbody>
+        <tfoot>
+        <tr class="summary-row">
+            <td colspan="3">TỔNG KẾT HỌC TẬP</td>
+            <td th:text="'Đã đạt: ' + ${passedCredits} + ' TC'">Đã đạt: 0 TC</td>
+            <td colspan="3">Điểm trung bình tích lũy (GPA): <span th:text="${gpa}">0.0</span></td>
+            <td colspan="3">Xếp loại học lực: <span th:text="${academicRank}">--</span></td>
+        </tr>
+        </tfoot>
+    </table>
+
+    <div style="margin-top: 15px;">
+        <a th:href="@{/scores}" class="btn btn-secondary">Quay lại danh sách điểm</a>
+    </div>
+</div>
+</body>
+</html><!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Bảng điểm cá nhân</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <style>
+        .student-info { background: #f8f9fa; padding: 15px; border-radius: 6px; margin-bottom: 20px; border: 1px solid #ddd; }
+        .student-info p { margin: 6px 0; }
+        .summary-row { background-color: #eef5ff; font-weight: bold; }
+    </style>
+</head>
+<body>
+<div class="container">
+    <h2>Bảng điểm cá nhân sinh viên</h2>
+
+    <div class="student-info">
+        <p><strong>Mã sinh viên:</strong> <span th:text="${student.studentCode}"></span></p>
+        <p><strong>Họ và tên:</strong> <span th:text="${student.fullName}"></span></p>
+        <p><strong>Lớp:</strong> <span th:text="${student.classRoom.className + ' (' + student.classRoom.classCode + ')'}"></span></p>
+        <p><strong>Ngày sinh:</strong> <span th:text="${student.dateOfBirth}"></span> | <strong>Giới tính:</strong> <span th:text="${student.gender}"></span></p>
+    </div>
+
+    <table>
+        <thead>
+        <tr>
+            <th>STT</th>
+            <th>Mã môn</th>
+            <th>Tên môn học</th>
+            <th>Số tín chỉ</th>
+            <th>Học kỳ</th>
+            <th>Giữa kỳ</th>
+            <th>Cuối kỳ</th>
+            <th>Tổng kết</th>
+            <th>Xếp loại</th>
+            <th>Kết quả</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr th:each="s, iter : ${scores}"
+            th:with="passed=${T(com.nhom.studentmgmt.util.ScoreCalculator).isPassed(s.total)},
+                     rank=${T(com.nhom.studentmgmt.util.ScoreCalculator).classify(s.total)}">
+            <td th:text="${iter.index + 1}">1</td>
+            <td th:text="${s.subject.subjectCode}">INT101</td>
+            <td th:text="${s.subject.subjectName}">Lập trình Java</td>
+            <td th:text="${s.subject.credits}">3</td>
+            <td th:text="${s.semester}">HK1-2024</td>
+            <td th:text="${s.midterm}">8.0</td>
+            <td th:text="${s.finalScore}">8.5</td>
+            <td><strong th:text="${s.total}">8.3</strong></td>
+            <td th:text="${rank}">Giỏi</td>
+            <td th:text="${passed ? 'Đạt' : 'Không đạt'}"
+                th:style="${passed ? 'color: green; font-weight: bold;' : 'color: red; font-weight: bold;'}"></td>
+        </tr>
+        <tr th:if="${#lists.isEmpty(scores)}">
+            <td colspan="10" style="text-align: center;">Sinh viên chưa có điểm môn học nào</td>
+        </tr>
+        </tbody>
+        <tfoot>
+        <tr class="summary-row">
+            <td colspan="3">TỔNG KẾT HỌC TẬP</td>
+            <td th:text="'Đã đạt: ' + ${passedCredits} + ' TC'">Đã đạt: 0 TC</td>
+            <td colspan="3">Điểm trung bình tích lũy (GPA): <span th:text="${gpa}">0.0</span></td>
+            <td colspan="3">Xếp loại học lực: <span th:text="${academicRank}">--</span></td>
+        </tr>
+        </tfoot>
+    </table>
+
+    <div style="margin-top: 15px;">
+        <a th:href="@{/scores}" class="btn btn-secondary">Quay lại danh sách điểm</a>
+    </div>
+</div>
+</body>
+</html>
